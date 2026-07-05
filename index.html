@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AURA | Concept & Retail Store</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* --- Arquitetura de Cores e Variáveis --- */
+        :root {
+            --preto: #0b0b0b;
+            --cinza-texto: #3a3a3a;
+            --cinza-suave: #f8f8fa;
+            --borda-fina: #e2e2e5;
+            --alerta-venda: #bf2626;
+            --sucesso: #198754;
+            --branco: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: '-apple-system', BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--branco);
+            color: var(--preto);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* --- Régua de Anúncios Rotativos --- */
+        .announcement-bar {
+            background-color: var(--preto);
+            color: var(--branco);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-align: center;
+            padding: 0.7rem;
+            font-weight: 600;
+        }
+
+        /* --- Header Comercial Robusto --- */
+        header {
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--borda-fina);
+            padding: 1rem 4%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: var(--preto);
+        }
+
+        .logo-title {
+            font-size: 1.7rem;
+            font-weight: 900;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+        }
+
+        .main-nav {
+            display: flex;
+            list-style: none;
+            gap: 30px;
+        }
+
+        .main-nav a {
+            text-decoration: none;
+            color: var(--preto);
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            transition: color 0.2s;
+        }
+
+        .main-nav a:hover, .main-nav a.active {
+            color: var(--alerta-venda);
+        }
+
+        .user-utilities {
+            display: flex;
+            gap: 22px;
+            font-size: 1.2rem;
+            align-items: center;
+        }
+
+        .user-utilities a {
+            color: var(--preto);
+            text-decoration: none;
+            position: relative;
+        }
+
+        .cart-icon-wrapper {
+            background: var(--preto);
+            color: var(--branco);
+            font-size: 0.65rem;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: absolute;
+            top: -6px;
+            right: -10px;
+            font-weight: 700;
+        }
+
+        /* --- Layout de Loja Robusta (Sidebar + Vitrine) --- */
+        .catalog-container {
+            max-width: 1440px;
+            margin: 3rem auto;
+            padding: 0 4%;
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 40px;
+        }
+
+        /* Painel de Filtros Profissional */
+        .filter-sidebar {
+            border-right: 1px solid var(--borda-fina);
+            padding-right: 25px;
+        }
+
+        .filter-section {
+            margin-bottom: 2.5rem;
+        }
+
+        .filter-section h4 {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 1.2rem;
+            font-weight: 700;
+        }
+
+        .filter-list {
+            list-style: none;
+        }
+
+        .filter-list li {
+            margin-bottom: 0.7rem;
+        }
+
+        .filter-list a {
+            text-decoration: none;
+            color: var(--cinza-texto);
+            font-size: 0.9rem;
+            display: flex;
+            justify-content: space-between;
+            transition: color 0.2s;
+        }
+
+        .filter-list a:hover {
+            color: var(--preto);
+            font-weight: 500;
+        }
+
+        .filter-list span.count {
+            color: #b5b5b5;
+            font-size: 0.8rem;
+        }
+
+        /* Grade de Tamanhos */
+        .size-box-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .size-btn {
+            border: 1px solid var(--borda-fina);
+            background: var(--branco);
+            padding: 0.6rem 0;
+            text-align: center;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .size-btn:hover {
+            border-color: var(--preto);
+            background: var(--preto);
+            color: var(--branco);
+        }
+
+        /* Seletor Visual de Cores */
+        .color-dot-grid {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .color-dot {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 1px solid rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        .color-dot:hover::after {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border: 1px solid var(--preto);
+            border-radius: 50%;
+        }
+
+        /* --- Vitrine Avançada de Produtos --- */
+        .products-showcase {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .catalog-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--borda-fina);
+            padding-bottom: 1rem;
+        }
+
+        .catalog-header p {
+            font-size: 0.9rem;
+            color: var(--cinza-texto);
+        }
+
+        .sort-select {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--borda-fina);
+            font-size: 0.85rem;
+            background: white;
+            font-weight: 500;
+        }
+
+        .robust-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 35px 25px;
+        }
+
+        .robust-card {
+            display: flex;
+            flex-direction: column;
+            background: var(--branco);
+        }
+
+        /* Container de Imagem com Mudança de Foto no Hover */
+        .image-container {
+            position: relative;
+            height: 440px;
+            overflow: hidden;
+            background-color: var(--cinza-suave);
+            margin-bottom: 1.2rem;
+        }
+
+        .image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            inset: 0;
+            transition: opacity 0.4s ease, transform 0.6s ease;
+        }
+
+        .img-hover {
+            opacity: 0;
+        }
+
+        .robust-card:hover .img-default {
+            opacity: 0;
+        }
+
+        .robust-card:hover .img-hover {
+            opacity: 1;
+            transform: scale(1.02);
+        }
+
+        /* Emblemas de Urgência e Tipo */
+        .badge-container {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            z-index: 2;
+        }
+
+        .commercial-badge {
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 5px 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .badge-sale { background: var(--alerta-venda); color: white; }
+        .badge-urgency { background: #ffb703; color: var(--preto); }
+
+        /* Bloco de Informações e Preço */
+        .robust-info {
+            padding: 0 5px;
+            margin-bottom: 1rem;
+        }
+
+        .robust-info h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.4rem;
+            letter-spacing: 0.3px;
+        }
+
+        .price-container {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            margin-bottom: 0.3rem;
+        }
+
+        .price-old {
+            font-size: 0.85rem;
+            color: #999;
+            text-decoration: line-through;
+        }
+
+        .price-new {
+            font-size: 1.05rem;
+            font-weight: 700;
+        }
+
+        .installment-plan {
+            font-size: 0.8rem;
+            color: var(--sucesso);
+            font-weight: 600;
+        }
+
+        /* Botão Comercial */
+        .btn-add-robust {
+            background: var(--preto);
+            color: var(--branco);
+            width: 100%;
+            padding: 0.9rem;
+            text-align: center;
+            text-decoration: none;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            border: none;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-add-robust:hover {
+            background: #2a2a2a;
+        }
+
+        /* --- WhatsApp Varejo Flutuante --- */
+        .whatsapp-float-commerce {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #25d366;
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.8rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            z-index: 9999;
+            text-decoration: none;
+        }
+
+        /* --- Rodapé Corporativo Robust --- */
+        footer {
+            background: var(--cinza-suave);
+            border-top: 1px solid var(--borda-fina);
+            padding: 5rem 4% 3rem 4%;
+            margin-top: 10rem;
+        }
+
+        .footer-wrapper {
+            max-width: 1440px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1.5fr repeat(3, 1fr);
+            gap: 50px;
+            padding-bottom: 4rem;
+            border-bottom: 1px solid var(--borda-fina);
+        }
+
+        .footer-section-col h4 {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 1.8rem;
+            font-weight: 700;
+        }
+
+        .footer-section-col ul {
+            list-style: none;
+        }
+
+        .footer-section-col ul li {
+            margin-bottom: 0.9rem;
+        }
+
+        .footer-section-col ul li a {
+            text-decoration: none;
+            color: var(--cinza-texto);
+            font-size: 0.85rem;
+            transition: color 0.2s;
+        }
+
+        .footer-section-col ul li a:hover {
+            color: var(--preto);
+        }
+
+        .footer-legal-bar {
+            max-width: 1440px;
+            margin: 2.5rem auto 0 auto;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: #999;
+        }
+
+        /* --- Responsividade Inteligente --- */
+        @media (max-width: 1100px) {
+            .catalog-container { grid-template-columns: 1fr; }
+            .filter-sidebar { display: none; } /* Em cenários reais vira um menu retrátil */
+            .robust-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 768px) {
+            header { flex-direction: column; gap: 15px; }
+            .main-nav { gap: 15px; flex-wrap: wrap; justify-content: center; }
+            .robust-grid { grid-template-columns: 1fr; }
+            .image-container { height: 380px; }
+            .footer-wrapper { grid-template-columns: 1fr; gap: 30px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="announcement-bar">
+        FRETE GRÁTIS PARA TODO O BRASIL EM COMPRAS ACIMA DE R$ 299
+    </div>
+
+    <header>
+        <a href="#" class="logo-group">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2L2 22H22L12 2Z" stroke="#111111" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M12 6L6 18H18L12 6Z" fill="#111111"/>
+                <circle cx="12" cy="13" r="2" fill="#ffffff"/>
+            </svg>
+            <div class="logo-title">Aura</div>
+        </a>
+
+        <ul class="main-nav">
+            <li><a href="#" class="active">Ver Tudo</a></li>
+            <li><a href="#">Blazers & Casacos</a></li>
+            <li><a href="#">Calças</a></li>
+            <li><a href="#">Camisaria</a></li>
+            <li><a href="#">Premium Essentials</a></li>
+        </ul>
+
+        <div class="user-utilities">
+            <a href="#"><i class="fa-solid fa-magnifying-glass"></i></a>
+            <a href="#"><i class="fa-regular fa-user"></i></a>
+            <a href="#">
+                <i class="fa-solid fa-bag-shopping"></i>
+                <span class="cart-icon-wrapper" id="cart-counter">0</span>
+            </a>
+        </div>
+    </header>
+
+    <div class="catalog-container">
+        
+        <aside class="filter-sidebar">
+            
+            <div class="filter-section">
+                <h4>Categorias</h4>
+                <ul class="filter-list">
+                    <li><a href="#">Casacos <span class="count">(12)</span></a></li>
+                    <li><a href="#">Camisas <span class="count">(24)</span></a></li>
+                    <li><a href="#">Alfaiataria <span class="count">(18)</span></a></li>
+                    <li><a href="#">Jeans Premium <span class="count">(9)</span></a></li>
+                </ul>
+            </div>
+
+            <div class="filter-section">
+                <h4>Filtrar por Tamanho</h4>
+                <div class="size-box-grid">
+                    <div class="size-btn">P</div>
+                    <div class="size-btn">M</div>
+                    <div class="size-btn">G</div>
+                    <div class="size-btn">GG</div>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <h4>Paleta de Cores</h4>
+                <div class="color-dot-grid">
+                    <div class="color-dot" style="background: #111111;"></div>
+                    <div class="color-dot" style="background: #ffffff;"></div>
+                    <div class="color-dot" style="background: #d3c2b0;"></div>
+                    <div class="color-dot" style="background: #2b3a4a;"></div>
+                    <div class="color-dot" style="background: #555d50;"></div>
+                </div>
+            </div>
+
+        </aside>
+
+        <main class="products-showcase">
+            
+            <div class="catalog-header">
+                <p>Mostrando 4 produtos selecionados</p>
+                <select class="sort-select">
+                    <option>Mais Vendidos</option>
+                    <option>Menor Preço</option>
+                    <option>Maior Preço</option>
+                    <option>Novidades</option>
+                </select>
+            </div>
+
+            <div class="robust-grid">
+                
+                <div class="robust-card">
+                    <div class="image-container">
+                        <div class="badge-container">
+                            <span class="commercial-badge badge-sale">25% OFF</span>
+                        </div>
+                        <img src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=500&q=80" class="img-default" alt="Frente">
+                        <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=500&q=80" class="img-hover" alt="Verso">
+                    </div>
+                    <div class="robust-info">
+                        <h3>Sobretudo Estruturado Lã Premium</h3>
+                        <div class="price-container">
+                            <span class="price-old">R$ 599,00</span>
+                            <span class="price-new">R$ 449,00</span>
+                        </div>
+                        <span class="installment-plan">ou 6x de R$ 74,83 sem juros</span>
+                    </div>
+                    <button class="btn-add-robust" onclick="adicionarAoCarrinho()">Adicionar à Sacola</button>
+                </div>
+
+                <div class="robust-card">
+                    <div class="image-container">
+                        <div class="badge-container">
+                            <span class="commercial-badge badge-urgency">Últimas Peças</span>
+                        </div>
+                        <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=500&q=80" class="img-default" alt="Frente">
+                        <img src="https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=500&q=80" class="img-hover" alt="Verso">
+                    </div>
+                    <div class="robust-info">
+                        <h3>Blazer Minimalista Crepe Linho</h3>
+                        <div class="price-container">
+                            <span class="price-new">R$ 389,00</span>
+                        </div>
+                        <span class="installment-plan">ou 6x de R$ 64,83 sem juros</span>
+                    </div>
+                    <button class="btn-add-robust" onclick="adicionarAoCarrinho()">Adicionar à Sacola</button>
+                </div>
+
+                <div class="robust-card">
+                    <div class="image-container">
+                        <img src="https://images.unsplash.com/photo-1554412933-514a83d2f3c8?auto=format&fit=crop&w=500&q=80" class="img-default" alt="Frente">
+                        <img src="https://images.unsplash.com/photo-1488161628813-04466f872be2?auto=format&fit=crop&w=500&q=80" class="img-hover" alt="Verso">
+                    </div>
+                    <div class="robust-info">
+                        <h3>Suéter Off-White Oversized</h3>
+                        <div class="price-container">
+                            <span class="price-new">R$ 219,00</span>
+                        </div>
+                        <span class="installment-plan">ou 3x de R$ 73,00 sem juros</span>
+                    </div>
+                    <button class="btn-add-robust" onclick="adicionarAoCarrinho()">Adicionar à Sacola</button>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <a href="https://wa.me/5500999999999?text=Quero%20falar%20com%20uma%20vendedora%20da%20Aura" class="whatsapp-float-commerce" target="_blank">
+        <i class="fa-brands fa-whatsapp"></i>
+    </a>
+
+    <footer>
+        <div class="footer-wrapper">
+            <div class="footer-section-col">
+                <h4 style="letter-spacing: 3px;">AURA Concept</h4>
+                <p style="font-size: 0.85rem; color: var(--cinza-texto); line-height: 1.7; margin-top: 1rem;">
+                    Líder em curadoria de moda contemporânea e minimalista urbana. Entregas em território nacional com rastreabilidade completa.
+                </p>
+            </div>
+            <div class="footer-section-col">
+                <h4>Políticas</h4>
+                <ul>
+                    <li><a href="#">Envio e Logística</a></li>
+                    <li><a href="#">Trocas Descomplicadas</a></li>
+                    <li><a href="#">Termos de Serviço</a></li>
+                </ul>
+            </div>
+            <div class="footer-section-col">
+                <h4>Rastreamento</h4>
+                <ul>
+                    <li><a href="#">Minha Conta</a></li>
+                    <li><a href="#">Meus Pedidos</a></li>
+                    <li><a href="#">Suporte ao Cliente</a></li>
+                </ul>
+            </div>
+            <div class="footer-section-col">
+                <h4>Segurança</h4>
+                <p style="font-size: 0.8rem; color: var(--cinza-texto);"><i class="fa-solid fa-lock"></i> Ambiente 100% Criptografado e Auditorado por órgãos de segurança digital.</p>
+            </div>
+        </div>
+        <div class="footer-legal-bar">
+            <p>&copy; 2026 AURA S.A. Todos os direitos reservados. CNPJ: 00.000.000/0001-00.</p>
+            <p>Plataforma Robust v2.8</p>
+        </div>
+    </footer>
+
+    <script>
+        let totalItens = 0;
+        function adicionarAoCarrinho() {
+            totalItens++;
+            document.getElementById('cart-counter').innerText = totalItens;
+            alert('Item adicionado à sacola com sucesso!');
+        }
+    </script>
+
+</body>
+</html>
